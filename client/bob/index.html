@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bob Dashboard (Receiver) - QuantumShield</title>
+  <link rel="stylesheet" href="/shared/css/base.css">
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+<div class="dashboard">
+  <div class="header">
+    <div class="title safety">USER 2: BOB (RECEIVER)</div>
+  </div>
+
+  <div class="edu-panel" id="eduPanel" style="border-left-color: var(--safe)">
+    <strong>Educational Note:</strong> As Bob, your job is to receive the data and verify its integrity checksum. If an attacker alters data, the checksum fails. Wait for Alice to send the file.
+  </div>
+
+  <div class="content">
+    <div class="network-lane" id="lane">
+      <span class="lane-label" style="color: #666">(Network Internet)</span>
+      <span class="lane-label">Bob (You)</span>
+    </div>
+
+    <div style="padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: rgba(0,0,0,0.5); margin-bottom: 25px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);">
+      <div style="display:flex; justify-content: space-between;">
+        <div>
+          <strong style="color:var(--text-secondary); text-transform: uppercase; font-size: 13px; font-weight: 600; letter-spacing: 1px;">Integrity Verifier</strong><br/>
+          <span id="integrityStatus" class="text-safe" style="font-size: 24px; font-weight: 800; display: inline-block; margin-top: 5px;">Awaiting Data...</span>
+        </div>
+        <div style="text-align:right">
+          <strong id="fileNameDisplay" style="color:#fff; font-size: 15px;">---</strong><br/>
+          <span id="fileSizeDisplay" style="color:var(--text-secondary); font-size: 13px;">---</span>
+        </div>
+      </div>
+      
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div style="text-align: right; margin-top: 15px;">
+        <a id="downloadBtn" class="btn btn-safe" style="text-decoration:none; display:none;" href="#" download>Save Verified File to Disk</a>
+      </div>
+    </div>
+
+    <div id="qkdContainer" style="display:none;">
+      <div class="qkd-visualizer">
+        <strong style="color:var(--quantum)">Quantum Measurement Stream</strong>
+        <div class="qkd-row" id="qkdBitsContainer">
+          <span style="color:var(--text-secondary); font-size:12px;">Waiting...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-box" id="logBox" style="height: 200px;">
+      <div class="log-item">[System] Listening for incoming files...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const socket = io('http://localhost:3000');
+  const logBox = document.getElementById('logBox');
+  const lane = document.getElementById('lane');
+  const integrityStatus = document.getElementById('integrityStatus');
+  const eduPanel = document.getElementById('eduPanel');
+  const progressBar = document.getElementById('progressBar');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const fileNameDisplay = document.getElementById('fileNameDisplay');
+  const fileSizeDisplay = document.getElementById('fileSizeDisplay');
+  const qkdContainer = document.getElementById('qkdContainer');
+  const qkdBitsContainer = document.getElementById('qkdBitsContainer');
+  
+  let systemState = 'NORMAL_MODE';
+  
+  // File assembly variables
+  let incomingChunks = [];
+  let expectedChunks = 0;
+  let currentFileMeta = null;
+
+  // Simple string hasher for simulation matching sender
+  function cyrb53(str, seed = 0) {
+    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (let i = 0, ch; i < str.length; i++) {
+        ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  socket.on('connect', () => { socket.emit('register', 'bob'); });
+
+  function logItem(msg, colorClass = '') {
+    const time = new Date().toLocaleTimeString();
+    const div = document.createElement('div');
+    div.className = `log-item ${colorClass}`;
+    div.innerHTML = `[${time}] ${msg}`;
+    logBox.prepend(div);
+  }
+
+  socket.on('state_sync', (state) => {
+    systemState = state.systemState;
+    if (systemState === 'QUANTUM_MODE') {
+      lane.className = 'network-lane quantum';
+      progressBar.className = 'progress-bar quantum';
+      document.querySelector('.title').className = 'title quantum';
+      eduPanel.className = 'edu-panel edu-quantum';
+      eduPanel.innerHTML = `<strong>Quantum Secured:</strong> Entering QKD phase. If the quantum bit error rate (QBER) stays within bounds, the laws of physics guarantee nobody eavesdropped on the line.`;
+      qkdContainer.style.display = 'block';
+    }
+  });
+
+  socket.on('qkd_transmission', (data) => {
+    qkdBitsContainer.innerHTML = '';
+    for(let i = 0; i < Math.min(data.bits, 30); i++) {
+        const bit = document.createElement('div');
+        bit.className = 'qkd-bit hidden';
+        bit.innerText = '?';
+        qkdBitsContainer.appendChild(bit);
+    }
+    logItem(`Receiving quantum states. Choosing random measurement bases...`, 'text-quantum');
+  });
+
+  socket.on('qkd_abort', (data) => {
+    logItem(`🚨 MEASUREMENT ERROR: QBER is ${data.errorRate}%. Exceeds safety threshold!`, 'text-hacker');
+    Array.from(qkdBitsContainer.children).forEach(el => { el.className = 'qkd-bit mismatch'; });
+  });
+
+  socket.on('qkd_success', (data) => {
+    logItem(`✅ QKD Success. Perfect symmetric key generated with zero interception.`, 'text-safe');
+    Array.from(qkdBitsContainer.children).forEach(el => { 
+        el.className = 'qkd-bit match'; 
+        el.innerText = Math.random() > 0.5 ? '1' : '0';
+    });
+  });
+
+  function spawnPacketVisual(isQuantum) {
+    const p = document.createElement('div');
+    p.className = 'packet ' + (isQuantum ? 'quantum-p' : '');
+    p.style.animation = 'movePacketHalf 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+    lane.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+
+  const style = document.createElement('style');
+  style.innerHTML = `@keyframes movePacketHalf { 0% { left: 0%; transform: scale(0); opacity: 0; } 10% { transform: scale(1); opacity: 1; } 90% { transform: scale(1); opacity: 1; } 100% { left: 95%; transform: scale(0); opacity: 0; } }`;
+  document.head.appendChild(style);
+
+  socket.on('receive_transfer_start', (meta) => {
+    currentFileMeta = meta;
+    expectedChunks = meta.chunks;
+    incomingChunks = new Array(meta.chunks);
+    
+    downloadBtn.style.display = 'none';
+    progressBar.style.width = '0%';
+    fileNameDisplay.textContent = meta.filename;
+    fileSizeDisplay.textContent = (meta.size / 1024).toFixed(2) + ' KB';
+    
+    integrityStatus.textContent = systemState === 'QUANTUM_MODE' ? 'DECRYPTING STREAM...' : 'RECEIVING...';
+    integrityStatus.className = systemState === 'QUANTUM_MODE' ? 'text-quantum' : 'text-classical';
+    logItem(`Incoming connection: receiving ${meta.filename}...`);
+  });
+
+  socket.on('bob_receive_packet', (data) => {
+    spawnPacketVisual(systemState === 'QUANTUM_MODE');
+    
+    // Store chunk
+    incomingChunks[data.index] = data.payload;
+    
+    // Update progress
+    let receivedCount = incomingChunks.filter(c => c !== undefined).length;
+    progressBar.style.width = `${(receivedCount / expectedChunks) * 100}%`;
+
+    if (receivedCount % 5 === 0) {
+      // Don't clutter logs too much
+      // logItem(`Received Chunk ${receivedCount}/${expectedChunks}`, systemState === 'QUANTUM_MODE' ? 'text-quantum' : 'text-classical');
+    }
+
+    if (receivedCount === expectedChunks) {
+      finalizeTransfer();
+    }
+  });
+
+  function finalizeTransfer() {
+    logItem(`Transmission finished. Reassembling data stream...`, 'text-secondary');
+    const assembledDataURL = incomingChunks.join('');
+    
+    if (systemState === 'NORMAL_MODE') {
+      const computedHash = cyrb53(assembledDataURL).toString(16);
+      if (computedHash !== currentFileMeta.originalHash) {
+        integrityStatus.textContent = 'HASH MISMATCH! (DATA CORRUPTED)';
+        integrityStatus.className = 'text-hacker';
+        progressBar.className = 'progress-bar hacked';
+        logItem(`🚨 ALERT: Computed hash [${computedHash}] does not match source [${currentFileMeta.originalHash}].`, 'text-hacker');
+        
+        socket.emit('bob_attack_detected', { reason: 'Checksum verification failed on Receiver node.' });
+        return;
+      }
+    }
+
+    // Assembly successful
+    integrityStatus.textContent = systemState === 'QUANTUM_MODE' ? 'QUANTUM VERIFIED OK' : 'INTEGRITY OK';
+    integrityStatus.className = 'text-safe';
+    
+    downloadBtn.href = assembledDataURL;
+    downloadBtn.download = (systemState === 'QUANTUM_MODE' ? "SECURE_" : "") + currentFileMeta.filename;
+    downloadBtn.style.display = 'inline-block';
+    
+    logItem(`✓ File assembled successfully. Cryptographic verification passed.`, 'text-safe');
+  }
+</script>
+</body>
+</html>

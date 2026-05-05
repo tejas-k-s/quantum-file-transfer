@@ -1,0 +1,281 @@
+/* ============================================================
+   BASE CSS — Design Tokens & Global Styles
+   Quantum-Secured File Transfer Simulation
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Color Palette */
+  --bg-deep:        #04050f;
+  --bg-dark:        #080b1a;
+  --bg-card:        rgba(12, 17, 38, 0.85);
+  --bg-glass:       rgba(15, 20, 50, 0.6);
+
+  /* Classical Blue */
+  --classical:      #00b4ff;
+  --classical-dim:  rgba(0, 180, 255, 0.15);
+  --classical-glow: rgba(0, 180, 255, 0.4);
+
+  /* Hacker Red */
+  --hacker:         #ff2d55;
+  --hacker-dim:     rgba(255, 45, 85, 0.15);
+  --hacker-glow:    rgba(255, 45, 85, 0.4);
+
+  /* Quantum Purple */
+  --quantum:        #a855f7;
+  --quantum-dim:    rgba(168, 85, 247, 0.15);
+  --quantum-glow:   rgba(168, 85, 247, 0.5);
+  --quantum-bright: #c084fc;
+
+  /* Safe Green */
+  --safe:           #00ff88;
+  --safe-dim:       rgba(0, 255, 136, 0.15);
+  --safe-glow:      rgba(0, 255, 136, 0.4);
+
+  /* Neutral */
+  --text-primary:   #e8eaf6;
+  --text-secondary: #8892b0;
+  --text-muted:     #4a5568;
+  --border:         rgba(100, 120, 200, 0.2);
+  --border-bright:  rgba(168, 85, 247, 0.4);
+
+  /* Typography */
+  --font-display:   'Orbitron', monospace;
+  --font-body:      'Inter', sans-serif;
+  --font-mono:      'JetBrains Mono', monospace;
+
+  /* Spacing */
+  --radius-sm:  6px;
+  --radius-md:  12px;
+  --radius-lg:  20px;
+  --radius-xl:  32px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb {
+  background: var(--quantum);
+  border-radius: 3px;
+}
+
+/* ---- Glassmorphism Card ---- */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* ---- Glow utilities ---- */
+.glow-blue   { box-shadow: 0 0 20px var(--classical-glow); }
+.glow-red    { box-shadow: 0 0 20px var(--hacker-glow); }
+.glow-purple { box-shadow: 0 0 20px var(--quantum-glow); }
+.glow-green  { box-shadow: 0 0 20px var(--safe-glow); }
+
+/* ---- Button Base ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.08);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn:hover::before { opacity: 1; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1, var(--quantum));
+  color: #fff;
+  box-shadow: 0 4px 24px rgba(168,85,247,0.4);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(168,85,247,0.6);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--classical);
+  border: 1px solid var(--classical);
+}
+.btn-secondary:hover {
+  background: var(--classical-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px var(--classical-glow);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #dc2626, var(--hacker));
+  color: #fff;
+  box-shadow: 0 4px 24px var(--hacker-glow);
+}
+.btn-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--hacker-glow);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #059669, var(--safe));
+  color: #000;
+  box-shadow: 0 4px 24px var(--safe-glow);
+}
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--safe-glow);
+}
+
+/* ---- Badge ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.badge-classical {
+  background: var(--classical-dim);
+  color: var(--classical);
+  border: 1px solid var(--classical);
+}
+.badge-hacked {
+  background: var(--hacker-dim);
+  color: var(--hacker);
+  border: 1px solid var(--hacker);
+  animation: pulse-red 1.5s infinite;
+}
+.badge-quantum {
+  background: var(--quantum-dim);
+  color: var(--quantum-bright);
+  border: 1px solid var(--quantum);
+}
+.badge-secure {
+  background: var(--safe-dim);
+  color: var(--safe);
+  border: 1px solid var(--safe);
+}
+
+/* ---- Alert Panel ---- */
+.alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  animation: slideInAlert 0.4s ease;
+}
+.alert-info    { background: var(--classical-dim); border-left: 3px solid var(--classical); color: var(--classical); }
+.alert-danger  { background: var(--hacker-dim);    border-left: 3px solid var(--hacker);    color: var(--hacker); }
+.alert-quantum { background: var(--quantum-dim);   border-left: 3px solid var(--quantum);   color: var(--quantum-bright); }
+.alert-success { background: var(--safe-dim);      border-left: 3px solid var(--safe);      color: var(--safe); }
+
+/* ---- Progress Bar ---- */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+  background: linear-gradient(90deg, var(--classical), var(--quantum));
+}
+
+/* ---- Animations ---- */
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 0 0 var(--hacker-glow); }
+  50%       { box-shadow: 0 0 12px 3px var(--hacker-glow); }
+}
+
+@keyframes pulse-quantum {
+  0%, 100% { box-shadow: 0 0 0 0 var(--quantum-glow); }
+  50%       { box-shadow: 0 0 20px 6px var(--quantum-glow); }
+}
+
+@keyframes slideInAlert {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes flicker {
+  0%, 95%, 100% { opacity: 1; }
+  96%            { opacity: 0.7; }
+  98%            { opacity: 0.4; }
+}
+
+@keyframes quantumPulse {
+  0%   { opacity: 1; transform: scale(1); }
+  50%  { opacity: 0.6; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}

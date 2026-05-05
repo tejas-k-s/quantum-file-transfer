@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumShield — Live Simulation</title>
+  <meta name="description" content="Interactive quantum-secured file transfer simulation with 4 phases, real-time visualization and AI security assistant." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+</head>
+<body>
+
+<div class="sim-root" id="simRoot">
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="sim-topbar">
+    <a href="index.html" class="sim-topbar-logo">
+      <div class="sim-topbar-logo-icon">⚛️</div>
+      <span class="sim-topbar-title">QuantumShield</span>
+    </a>
+
+    <div class="phase-indicators">
+      <div class="phase-indicator active classical-phase" id="ind-phase1" onclick="goToPhase(1)">
+        <span class="phase-indicator-dot"></span>Phase 1: Classical
+      </div>
+      <span class="phase-arrow">›</span>
+      <div class="phase-indicator" id="ind-phase2" onclick="goToPhase(2)">
+        <span class="phase-indicator-dot"></span>Phase 2: MITM Attack
+      </div>
+      <span class="phase-arrow">›</span>
+      <div class="phase-indicator" id="ind-phase3" onclick="goToPhase(3)">
+        <span class="phase-indicator-dot"></span>Phase 3: QKD
+      </div>
+      <span class="phase-arrow">›</span>
+      <div class="phase-indicator" id="ind-phase4" onclick="goToPhase(4)">
+        <span class="phase-indicator-dot"></span>Phase 4: Secure
+      </div>
+    </div>
+
+    <div class="sim-controls">
+      <button class="btn btn-secondary btn-sm" id="resetBtn" onclick="resetSimulation()">↺ Reset</button>
+      <button class="btn btn-primary btn-sm" id="nextPhaseBtn" onclick="advancePhase()">Next Phase →</button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN AREA ===== -->
+  <main class="sim-main">
+
+    <!-- ===== USER 1 DASHBOARD (SENDER) ===== -->
+    <aside class="dashboard" id="dashboard1">
+      <div class="dashboard-header">
+        <div class="dashboard-header-left">
+          <div class="dashboard-avatar user1-avatar">👤</div>
+          <div>
+            <div class="dashboard-user-name">USER 1 — ALICE</div>
+            <div class="dashboard-user-role">Sender / Initiator</div>
+          </div>
+        </div>
+        <div id="u1-channel-badge">
+          <span class="badge badge-classical" id="u1-badge">CLASSICAL</span>
+        </div>
+      </div>
+
+      <!-- File Picker -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">📁 File Selection</div>
+        <div id="filePicker" class="file-picker" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleFileDrop(event)">
+          <div class="file-picker-icon">📂</div>
+          <div class="file-picker-text">Click to select a file</div>
+          <div class="file-picker-hint">or drag & drop here</div>
+        </div>
+        <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)" />
+        <div id="selectedFileInfo" style="display:none;" class="selected-file">
+          <span class="selected-file-icon">📄</span>
+          <span class="selected-file-name" id="selectedFileName">—</span>
+          <span class="selected-file-size" id="selectedFileSize">—</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="sendBtn" onclick="startTransfer()" style="flex:1;" disabled>
+            ↑ Transmit File
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="useDemoFile()" style="flex:0;white-space:nowrap;">
+            Demo File
+          </button>
+        </div>
+      </div>
+
+      <!-- Encryption Status -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">🔒 Encryption Status</div>
+        <div class="enc-status" id="u1-enc-status">
+          <div class="enc-dot" id="u1-enc-dot" style="background:var(--classical)"></div>
+          <div>
+            <div class="enc-label" id="u1-enc-label">AES-128 – Classical Cipher</div>
+            <div style="font-size:0.62rem;color:var(--text-muted);margin-top:2px;" id="u1-enc-detail">Standard TLS 1.3 encryption — vulnerable to quantum attacks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transfer Stats -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">📡 Transmission Stats</div>
+        <div class="transfer-stats">
+          <div class="stat-box">
+            <div class="stat-box-value" id="u1-pkt-sent">0</div>
+            <div class="stat-box-label">Pkts Sent</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-value" id="u1-bandwidth">0 KB/s</div>
+            <div class="stat-box-label">Band.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-value" id="u1-latency">—</div>
+            <div class="stat-box-label">Latency</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-value" id="u1-progress">0%</div>
+            <div class="stat-box-label">Progress</div>
+          </div>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px;">
+          <div class="progress-fill" id="u1-progress-fill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <!-- BB84 Key Exchange (shown in phase 3) -->
+      <div class="dashboard-section" id="u1-bb84-section" style="display:none;">
+        <div class="dashboard-section-title">⚛️ BB84 Key Exchange</div>
+        <div class="bb84-display">
+          <div class="bb84-title">Photon Polarization Sequence (Alice)</div>
+          <div class="bb84-bits" id="u1-bb84-bits"></div>
+        </div>
+        <div style="margin-top:8px;font-size:0.68rem;color:var(--text-muted);">
+          Key established: <span id="u1-key-bits" style="color:var(--quantum-bright);font-family:var(--font-mono);">—</span>
+        </div>
+      </div>
+
+      <!-- Alert Panel -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">🚨 Alert Panel</div>
+        <div class="alert-panel" id="u1-alerts">
+          <div class="alert alert-info">
+            <span>🌐</span>
+            <span>System ready. Select a file to begin the simulation.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Packet Log -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">📋 Transmission Log</div>
+        <div class="packet-log" id="u1-log">
+          <div class="log-entry">
+            <span class="log-time">00:00:00</span>
+            <span class="log-msg-info">System initialized. Awaiting file selection.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Chat -->
+      <div class="dashboard-section" style="flex:1;padding-bottom:0;border-bottom:none;">
+        <div class="dashboard-section-title">🤖 AI Security Assistant</div>
+        <div class="ai-chat">
+          <div class="ai-chat-messages" id="u1-ai-messages">
+            <div class="ai-msg">
+              <div class="ai-msg-avatar">🤖</div>
+              <div class="ai-msg-content">
+                Hello Alice! I'm your quantum security AI. I'll guide you through this simulation and explain everything happening in real time. Ready to begin?
+              </div>
+            </div>
+          </div>
+          <div class="ai-chat-input-row">
+            <input type="text" class="ai-chat-input" id="u1-ai-input" placeholder="Ask about quantum security..." onkeydown="if(event.key==='Enter')sendAIMessage(1)"/>
+            <button class="ai-send-btn" onclick="sendAIMessage(1)" id="u1-send-btn">→</button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ===== NETWORK VISUALIZER (CENTER) ===== -->
+    <section class="network-viz" id="networkViz">
+      <div class="viz-header">
+        <span class="viz-title">🌐 Network Topology — Live View</span>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span id="viz-phase-badge" class="badge badge-classical">PHASE 1: CLASSICAL</span>
+          <span style="font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);" id="viz-clock">00:00:00</span>
+        </div>
+      </div>
+
+      <div class="viz-canvas-wrapper" id="vizWrapper">
+        <canvas id="networkCanvas"></canvas>
+
+        <!-- Phase Banner (shown during transition) -->
+        <div class="phase-banner" id="phaseBanner">
+          <div class="phase-banner-title" id="phaseBannerTitle" style="color:var(--classical);">PHASE 1</div>
+          <div class="phase-banner-sub" id="phaseBannerSub">Classical TCP/IP Transfer</div>
+        </div>
+
+        <!-- Attack Flash -->
+        <div class="phase-flash" id="phaseFlash" style="background:rgba(255,45,85,0.3);"></div>
+        <!-- Quantum Flash -->
+        <div class="phase-flash" id="quantumFlash" style="background:rgba(168,85,247,0.3);display:none;"></div>
+      </div>
+
+      <!-- Event Timeline -->
+      <div class="event-timeline">
+        <div class="timeline-header">📅 Event Timeline</div>
+        <div id="eventTimeline">
+          <div class="timeline-event t-info">
+            <span class="timeline-time">00:00:00</span>
+            <span class="timeline-dot"></span>
+            <span class="timeline-msg">Simulation initialized. Awaiting Phase 1 start.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== USER 2 DASHBOARD (RECEIVER) ===== -->
+    <aside class="dashboard user2" id="dashboard2">
+      <div class="dashboard-header">
+        <div class="dashboard-header-left">
+          <div class="dashboard-avatar user2-avatar">👥</div>
+          <div>
+            <div class="dashboard-user-name">USER 2 — BOB</div>
+            <div class="dashboard-user-role">Receiver / Endpoint</div>
+          </div>
+        </div>
+        <div id="u2-channel-badge">
+          <span class="badge badge-classical" id="u2-badge">CLASSICAL</span>
+        </div>
+      </div>
+
+      <!-- Incoming File Progress -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">📥 Incoming Transfer</div>
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:0.75rem;color:var(--text-secondary);" id="u2-file-name">Awaiting...</span>
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-primary);" id="u2-progress-pct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="u2-progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+        <div class="transfer-stats">
+          <div class="stat-box">
+            <div class="stat-box-value" id="u2-pkt-recv">0</div>
+            <div class="stat-box-label">Pkts Recv</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-value" id="u2-pkt-drop">0</div>
+            <div class="stat-box-label">Dropped</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-value" id="u2-throughput">0 KB/s</div>
+            <div class="stat-box-label">Throughput</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-value" id="u2-bytes">0 B</div>
+            <div class="stat-box-label">Received</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- File Integrity -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">🔍 File Integrity</div>
+        <div class="integrity-indicator integrity-ok" id="integrityIndicator">
+          <span id="integrity-icon">✅</span>
+          <div>
+            <div style="font-weight:600;font-size:0.78rem;" id="integrity-status">File Intact</div>
+            <div style="font-size:0.67rem;opacity:0.75;" id="integrity-detail">SHA-256 hash verified</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);">
+          Hash: <span id="u2-hash" style="color:var(--safe);">—</span>
+        </div>
+        <div style="margin-top:4px;font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);">
+          Expected: <span id="u2-hash-expected" style="color:var(--classical);">—</span>
+        </div>
+      </div>
+
+      <!-- BB84 (phase 3) -->
+      <div class="dashboard-section" id="u2-bb84-section" style="display:none;">
+        <div class="dashboard-section-title">⚛️ BB84 — Bob's Measurements</div>
+        <div class="bb84-display">
+          <div class="bb84-title">Measurement Basis (Bob)</div>
+          <div class="bb84-bits" id="u2-bb84-bits"></div>
+        </div>
+        <div style="margin-top:8px;font-size:0.68rem;color:var(--text-muted);">
+          Sifted key: <span id="u2-key-bits" style="color:var(--quantum-bright);font-family:var(--font-mono);">—</span>
+        </div>
+      </div>
+
+      <!-- Channel Status -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">📡 Channel Status</div>
+        <div class="channel-status" id="u2-channel-status">
+          <div class="channel-icon" id="chan-icon">🌐</div>
+          <div class="channel-info">
+            <div class="channel-type" id="chan-type" style="color:var(--classical);">Classical TCP/IP</div>
+            <div class="channel-detail" id="chan-detail">Unencrypted link — 100 Mbps simplex</div>
+          </div>
+          <span class="badge badge-classical" id="chan-badge" style="flex-shrink:0;">ACTIVE</span>
+        </div>
+      </div>
+
+      <!-- Alert Panel -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">🚨 Alert Panel</div>
+        <div class="alert-panel" id="u2-alerts">
+          <div class="alert alert-info">
+            <span>📡</span>
+            <span>Receiver online. Monitoring channel for incoming packets.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Received Log -->
+      <div class="dashboard-section">
+        <div class="dashboard-section-title">📋 Received Packet Log</div>
+        <div class="packet-log" id="u2-log">
+          <div class="log-entry">
+            <span class="log-time">00:00:00</span>
+            <span class="log-msg-info">Bob online. Awaiting transmission from Alice.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Chat -->
+      <div class="dashboard-section" style="flex:1;padding-bottom:0;border-bottom:none;">
+        <div class="dashboard-section-title">🤖 AI Security Assistant</div>
+        <div class="ai-chat">
+          <div class="ai-chat-messages" id="u2-ai-messages">
+            <div class="ai-msg">
+              <div class="ai-msg-avatar">🤖</div>
+              <div class="ai-msg-content">
+                Hello Bob! I'm monitoring your end of the quantum channel. I'll alert you in real time about incoming transfers, security events, and quantum key status.
+              </div>
+            </div>
+          </div>
+          <div class="ai-chat-input-row">
+            <input type="text" class="ai-chat-input" id="u2-ai-input" placeholder="Ask about the transfer..." onkeydown="if(event.key==='Enter')sendAIMessage(2)"/>
+            <button class="ai-send-btn" onclick="sendAIMessage(2)" id="u2-send-btn">→</button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script src="js/simulation.js"></script>
+
+</body>
+</html>

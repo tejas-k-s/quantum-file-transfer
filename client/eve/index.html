@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eve Dashboard (Hacker) - QuantumShield</title>
+  <link rel="stylesheet" href="/shared/css/base.css">
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+</head>
+<body style="--bg-deep: #0f0003; --bg-card: rgba(40, 5, 10, 0.9);">
+
+<!-- Modal to view stolen file -->
+<div id="stolenModal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width: 800px; width: 95%;">
+    <h2 style="color: var(--hacker); font-weight: 800; font-family: 'Outfit'; margin-bottom: 20px;">📦 STOLEN DATA CONTENTS</h2>
+    
+    <div id="stolenImgContainer" style="text-align: center; margin-bottom: 20px;">
+      <img id="stolenImg" style="max-width: 100%; max-height: 400px; border: 1px solid var(--hacker); border-radius: 8px; display:none; box-shadow: 0 0 20px rgba(255,42,95,0.4);" />
+    </div>
+    
+    <textarea id="stolenText" style="width:100%; height: 250px; background:rgba(0,0,0,0.5); color:var(--safe); border: 1px dashed var(--hacker); border-radius: 8px; display:none; padding: 15px; font-family: 'JetBrains Mono', monospace;" readonly></textarea>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top:20px;">
+      <a id="downloadStolenBtn" class="btn btn-safe" style="display:none; text-decoration:none;" href="#" download="stolen_data">💾 Download Stolen File to Disk</a>
+      <button class="btn btn-hacker" onclick="document.getElementById('stolenModal').style.display='none'">Close Analyzer</button>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard" style="border-color: rgba(255,42,95,0.3); box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,42,95,0.1);">
+  <div class="header" style="background: rgba(255,0,0,0.05)">
+    <div class="title hacker">USER 3: EVE (HACKER)</div>
+  </div>
+
+  <div class="edu-panel edu-hacker" id="eduPanel">
+    <strong>Educational Note:</strong> As a Hacker, you exploit TCP/IP networks via "ARP Spoofing" to route Alice and Bob's traffic through your machine. You can read, assemble, and modify the files!
+  </div>
+
+  <div class="content">
+    
+    <div class="network-lane" id="lane" style="display:none">
+      <span class="lane-label" style="color: #666">Incoming (Alice)</span>
+      <span class="lane-label" style="color: var(--hacker); border-color: var(--hacker);">You (MITM Node)</span>
+      <span class="lane-label" style="color: #666">Outgoing (Bob)</span>
+    </div>
+
+    <div style="display:flex; gap: 10px; margin-top:20px; flex-wrap: wrap;" id="actionButtons">
+      <button class="btn btn-hacker" id="mitmBtn" onclick="startMITM()">1. Execute MITM Attack (Hack Route)</button>
+      
+      <label id="qkdSnifferLabel" style="display:none; align-items:center; gap:10px; cursor:pointer; background: rgba(178,36,239,0.1); padding: 12px 20px; border-radius: 8px; border: 1px solid var(--quantum);">
+        <input type="checkbox" id="qkdSniffToggle" onchange="toggleQKDSniff()" style="width:18px;height:18px; cursor:pointer;">
+        <span style="color: var(--text-primary); font-weight:600; font-size: 14px;">Deploy Beam Splitters (Attempt to Read QKD)</span>
+      </label>
+    </div>
+
+    <div style="padding: 24px; border: 1px dashed var(--hacker); border-radius: 12px; background: rgba(0,0,0,0.6); margin-top: 25px; display:none;" id="interceptionBox">
+      <div style="display:flex; justify-content: space-between;">
+        <strong style="color:var(--hacker); text-transform: uppercase;">Stolen File Buffer</strong>
+        <span id="fileSizeDisplay" style="color:#888; font-size: 13px;">---</span>
+      </div>
+      
+      <div class="progress-container">
+        <div class="progress-bar hacked" id="progressBar"></div>
+      </div>
+
+      <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;" id="corruptToggleDiv">
+          <input type="checkbox" id="autoCorrupt" checked style="width:18px;height:18px;">
+          <span style="color: var(--hacker); font-weight:600; font-size: 14px;">Auto-Corrupt Data Packets</span>
+        </label>
+
+        <button id="viewDataBtn" class="btn btn-hacker" style="display:none;" onclick="viewStolenData()">View Collected Contents</button>
+      </div>
+    </div>
+
+    <div class="log-box" id="logBox" style="height: 250px; border-color: rgba(255,42,95,0.3);">
+      <div class="log-item text-secondary">Listening to network interfaces... No packets routed through this node.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const socket = io('http://localhost:3000');
+  const logBox = document.getElementById('logBox');
+  const lane = document.getElementById('lane');
+  const eduPanel = document.getElementById('eduPanel');
+  const actionButtons = document.getElementById('actionButtons');
+  
+  const mitmBtn = document.getElementById('mitmBtn');
+  const interceptionBox = document.getElementById('interceptionBox');
+  const progressBar = document.getElementById('progressBar');
+  const viewDataBtn = document.getElementById('viewDataBtn');
+  const sizeDisplay = document.getElementById('fileSizeDisplay');
+  const autoCorrupt = document.getElementById('autoCorrupt');
+  const corruptToggleDiv = document.getElementById('corruptToggleDiv');
+  const qkdSnifferLabel = document.getElementById('qkdSnifferLabel');
+  const qkdSniffToggle = document.getElementById('qkdSniffToggle');
+  const downloadStolenBtn = document.getElementById('downloadStolenBtn');
+  
+  let systemState = 'NORMAL_MODE';
+  
+  let collectedChunks = [];
+  let expectedChunks = 0;
+  let fileType = '';
+
+  socket.on('connect', () => { socket.emit('register', 'eve'); });
+
+  function logItem(msg, colorClass = '') {
+    const time = new Date().toLocaleTimeString();
+    const div = document.createElement('div');
+    div.className = `log-item ${colorClass}`;
+    div.innerHTML = `[${time}] ${msg}`;
+    logBox.prepend(div);
+  }
+
+  function startMITM() {
+    socket.emit('eve_start_intercept');
+    mitmBtn.style.display = 'none';
+    interceptionBox.style.display = 'block';
+    corruptToggleDiv.style.display = 'flex';
+    lane.style.display = 'flex';
+    lane.className = 'network-lane mitm';
+    logItem(`ARP Spoofing successful. Network routing tables updated. All traffic now flows through you.`, 'text-hacker');
+  }
+
+  function toggleQKDSniff() {
+    socket.emit('eve_sniff_qkd', qkdSniffToggle.checked);
+  }
+
+  socket.on('state_sync', (state) => {
+    systemState = state.systemState;
+    if (systemState === 'QUANTUM_MODE') {
+      lane.className = 'network-lane quantum';
+      corruptToggleDiv.style.display = 'none';
+      mitmBtn.style.display = 'none';
+      qkdSnifferLabel.style.display = 'flex';
+      eduPanel.className = 'edu-panel edu-quantum';
+      eduPanel.innerHTML = `<strong>Quantum Physics Barrier:</strong> Alice and Bob switched to Quantum Photons. If you deploy beam splitters to measure them during key exchange, physics dictates the state will collapse, introducing errors they will mathematically detect.`;
+    }
+  });
+
+  function spawnPacketVisual(isQuantum) {
+    const p = document.createElement('div');
+    p.className = 'packet ' + (isQuantum ? 'quantum-p' : 'hacked');
+    lane.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+
+  socket.on('eve_intercept_start', (meta) => {
+    expectedChunks = meta.chunks;
+    fileType = meta.type;
+    collectedChunks = new Array(meta.chunks);
+    viewDataBtn.style.display = 'none';
+    progressBar.style.width = '0%';
+    sizeDisplay.textContent = (meta.size / 1024).toFixed(2) + ' KB';
+    logItem(`Intercepting file transfer (${meta.chunks} chunks)...`);
+  });
+
+  socket.on('eve_intercept_packet', (data) => {
+    spawnPacketVisual(false);
+    
+    // Store original payload
+    collectedChunks[data.index] = data.payload;
+    
+    // Auto-corrupt injection (breaks the hash when Bob reconstructs)
+    if (autoCorrupt.checked) {
+      if (data.index % 5 === 0) logItem(`> Injecting payload and forwarding...`, 'text-hacker');
+      let half = Math.floor(data.payload.length / 2);
+      data.payload = data.payload.substring(0, half) + 'HACKED_PAYLOAD' + data.payload.substring(half);
+    }
+    
+    socket.emit('eve_forward_packet', data);
+
+    let collectedCount = collectedChunks.filter(c => c !== undefined).length;
+    progressBar.style.width = `${(collectedCount / expectedChunks) * 100}%`;
+
+    if (collectedCount === expectedChunks) {
+      logItem(`Buffer filled. Full file reconstructed locally in Hacker Node.`, 'text-hacker');
+      viewDataBtn.style.display = 'inline-block';
+    }
+  });
+
+  // Sniffing Quantum Encrypted Files
+  socket.on('eve_sniff_start', (meta) => {
+    expectedChunks = meta.chunks;
+    collectedChunks = new Array(meta.chunks);
+    progressBar.style.width = '0%';
+    viewDataBtn.style.display = 'none';
+    interceptionBox.style.display = 'block';
+  });
+
+  socket.on('eve_sniff_quantum', (data) => {
+    spawnPacketVisual(true);
+    // Eve collects raw gibberish from Server
+    collectedChunks[data.index] = data.payload;
+    
+    let collectedCount = collectedChunks.filter(c => c !== undefined).length;
+    progressBar.style.width = `${(collectedCount / expectedChunks) * 100}%`;
+
+    if (collectedCount === expectedChunks) {
+      logItem(`Collected full stream... but it's purely encrypted noise. Key is unknown.`, 'text-secondary');
+      viewDataBtn.style.display = 'inline-block';
+    }
+  });
+
+  function viewStolenData() {
+    document.getElementById('stolenModal').style.display = 'flex';
+    const textElem = document.getElementById('stolenText');
+    const imgElem = document.getElementById('stolenImg');
+    
+    if (systemState === 'QUANTUM_MODE') {
+      // In quantum, show gibberish text
+      textElem.style.display = 'block';
+      textElem.style.color = 'var(--hacker)';
+      imgElem.style.display = 'none';
+      downloadStolenBtn.style.display = 'none';
+      textElem.value = collectedChunks.join('').substring(0, 5000) + '... \n\n[FATAL ERROR: DECRYPTION KEY MISSING. DATA IS MATHEMATICAL NOISE.]';
+    } else {
+      // Assemble full base64 file
+      const fullBase64 = collectedChunks.join('');
+      
+      downloadStolenBtn.style.display = 'inline-block';
+      downloadStolenBtn.href = fullBase64;
+      
+      if (fullBase64.startsWith('data:image')) {
+        imgElem.style.display = 'block';
+        textElem.style.display = 'none';
+        imgElem.src = fullBase64;
+      } else {
+        imgElem.style.display = 'none';
+        textElem.style.display = 'block';
+        textElem.style.color = '#fff';
+        
+        let displayStr = '';
+        if (fullBase64.includes(';base64,')) {
+           try {
+             let rawB64 = fullBase64.split(';base64,')[1];
+             let decoded = atob(rawB64);
+             // Attempt to fix UTF-8 string rendering
+             try { displayStr = decodeURIComponent(escape(decoded)); } 
+             catch(e) { displayStr = decoded; }
+             
+             // If it's pure binary junk, it might still look like noise, but text works!
+           } catch(e) {
+             displayStr = fullBase64;
+           }
+        } else {
+           displayStr = fullBase64;
+        }
+        
+        textElem.value = displayStr.substring(0, 5000) + (displayStr.length > 5000 ? '\\n\\n...[Content truncated for viewing]' : '');
+      }
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumShield — Quantum-Secured File Transfer Simulation</title>
+  <meta name="description" content="Experience the future of cybersecurity. Watch quantum key distribution defeat man-in-the-middle attacks in real time through an interactive simulation." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body>
+
+  <!-- Starfield Canvas -->
+  <canvas class="starfield" id="starfield"></canvas>
+
+  <!-- Navigation -->
+  <nav class="nav" id="mainNav">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">⚛️</div>
+      <span class="nav-logo-text">QuantumShield</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#phases">Phases</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#technology">Technology</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="simulation.html" class="btn btn-primary" style="padding:10px 22px;font-size:0.68rem;">Launch Simulation →</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <!-- Decorative orbital rings -->
+    <div class="quantum-orb-container">
+      <div class="orbital-ring"></div>
+      <div class="orbital-ring"></div>
+      <div class="orbital-ring"></div>
+    </div>
+
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Interactive Quantum Security Simulation
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line-1">Beyond Classical</span>
+      <span class="line-2">Quantum-Secured Transfer</span>
+    </h1>
+
+    <p class="hero-description">
+      Watch in real time as classical networks crumble under attack, quantum key distribution rises,
+      and files travel in unbreakable photon-encrypted channels — powered by BB84 and AI insight.
+    </p>
+
+    <div class="hero-actions">
+      <a href="simulation.html" class="btn btn-primary" id="launchBtn">
+        ⚛️ Launch Simulation
+      </a>
+      <a href="#phases" class="btn btn-secondary" id="learnBtn">
+        📖 How It Works
+      </a>
+    </div>
+
+    <!-- Interactive Terminal Preview -->
+    <div class="hero-visual">
+      <div class="hero-terminal">
+        <div class="terminal-bar">
+          <span class="terminal-dot"></span>
+          <span class="terminal-dot"></span>
+          <span class="terminal-dot"></span>
+          <span class="terminal-title">quantumshield — simulation console</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <!-- Animated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value">256-bit</div>
+        <div class="hero-stat-label">QKD Key Length</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">4</div>
+        <div class="hero-stat-label">Simulation Phases</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">BB84</div>
+        <div class="hero-stat-label">Protocol</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">0%</div>
+        <div class="hero-stat-label">Breach Rate (Quantum)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gradient divider -->
+  <div class="gradient-divider"></div>
+
+  <!-- Phases Section -->
+  <section class="section" id="phases">
+    <div class="section-header">
+      <span class="section-label">Simulation Roadmap</span>
+      <h2 class="section-title">Four Phases of Evolution</h2>
+      <p class="section-desc">
+        Follow the journey from vulnerable classical TCP/IP to quantum-entangled, unbreakable communication channels.
+      </p>
+    </div>
+
+    <div class="phases-grid">
+      <div class="phase-card classical" style="animation-delay:0.1s">
+        <span class="phase-number">01</span>
+        <div class="phase-icon">🌐</div>
+        <div class="phase-title classical">Classical Transfer</div>
+        <p class="phase-desc">
+          User 1 sends a file to User 2 over a simulated TCP/IP network. Animated packets travel in real time showing data flow across the digital highway — just like the early internet.
+        </p>
+        <div style="margin-top:16px;">
+          <span class="badge badge-classical">TCP/IP</span>
+        </div>
+      </div>
+
+      <div class="phase-card hacked" style="animation-delay:0.2s">
+        <span class="phase-number">02</span>
+        <div class="phase-icon">💀</div>
+        <div class="phase-title hacked">MITM Attack</div>
+        <p class="phase-desc">
+          A rogue hacker node intercepts the transmission. Packets are captured, deciphered, and modified before re-injection. Both dashboards trigger breach alerts. The file is compromised.
+        </p>
+        <div style="margin-top:16px;">
+          <span class="badge badge-hacked">⚠ BREACHED</span>
+        </div>
+      </div>
+
+      <div class="phase-card quantum-phase" style="animation-delay:0.3s">
+        <span class="phase-number">03</span>
+        <div class="phase-icon">⚛️</div>
+        <div class="phase-title quantum-phase">QKD Upgrade</div>
+        <p class="phase-desc">
+          The system detects the intrusion and auto-upgrades to a quantum channel using BB84 photon polarization. The entanglement beam replaces the classical link with perfect forward secrecy.
+        </p>
+        <div style="margin-top:16px;">
+          <span class="badge badge-quantum">BB84 Protocol</span>
+        </div>
+      </div>
+
+      <div class="phase-card secure" style="animation-delay:0.4s">
+        <span class="phase-number">04</span>
+        <div class="phase-icon">🔐</div>
+        <div class="phase-title secure">Secure Re-Transfer</div>
+        <p class="phase-desc">
+          The file is re-sent over the quantum encrypted channel. Any interception attempt instantly collapses the quantum state, is detected, and rejected. Unbreakable by design.
+        </p>
+        <div style="margin-top:16px;">
+          <span class="badge badge-secure">✓ SECURE</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gradient-divider"></div>
+
+  <!-- Features Section -->
+  <section class="section" id="features">
+    <div class="section-header">
+      <span class="section-label">Platform Features</span>
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-desc">
+        A complete educational simulation platform with real-time visualization and AI-powered explanations.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card" style="animation-delay:0.1s">
+        <div class="feature-icon">🖥️</div>
+        <div class="feature-title">Split-Screen Dashboards</div>
+        <p class="feature-desc">
+          Separate interactive control panels for User 1 (Sender) and User 2 (Receiver), each with real-time logs, status indicators, and file management tools.
+        </p>
+      </div>
+
+      <div class="feature-card" style="animation-delay:0.15s">
+        <div class="feature-icon">🕸️</div>
+        <div class="feature-title">Animated Network Visualizer</div>
+        <p class="feature-desc">
+          Canvas-rendered packet animations showing data traveling through nodes, with visual hacker injection, photon beams, and entanglement effects.
+        </p>
+      </div>
+
+      <div class="feature-card" style="animation-delay:0.2s">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">AI Security Assistant</div>
+        <p class="feature-desc">
+          Each dashboard features an intelligent AI assistant that explains what's happening, answers quantum cryptography questions, and gives real-time security recommendations.
+        </p>
+      </div>
+
+      <div class="feature-card" style="animation-delay:0.25s">
+        <div class="feature-icon">⚛️</div>
+        <div class="feature-title">BB84 QKD Simulation</div>
+        <p class="feature-desc">
+          Full BB84 quantum key distribution protocol simulation with polarized photon basis selection, sifting, reconciliation, and key generation visualization.
+        </p>
+      </div>
+
+      <div class="feature-card" style="animation-delay:0.3s">
+        <div class="feature-icon">🚨</div>
+        <div class="feature-title">Real-Time Breach Detection</div>
+        <p class="feature-desc">
+          Instant MITM attack alerts with highlighted breach events, compromised packet identification, file integrity checking, and automatic quantum upgrade triggering.
+        </p>
+      </div>
+
+      <div class="feature-card" style="animation-delay:0.35s">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Event Timeline & Logs</div>
+        <p class="feature-desc">
+          Timestamped event logs on every dashboard, plus a shared network event timeline tracking every packet, breach attempt, key exchange, and security state change.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="gradient-divider"></div>
+
+  <!-- Technology Section -->
+  <section class="section" id="technology">
+    <div class="section-header">
+      <span class="section-label">Under the Hood</span>
+      <h2 class="section-title">The Technology</h2>
+      <p class="section-desc">
+        Built on real quantum cryptographic concepts, visualized for education.
+      </p>
+    </div>
+
+    <div style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+      <div class="glass-card" style="padding:32px;">
+        <h3 style="font-family:var(--font-display);font-size:0.9rem;font-weight:700;letter-spacing:0.08em;color:var(--classical);margin-bottom:20px;text-transform:uppercase;">⚡ Classical Phase</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--classical);">→</span> TCP/IP packet simulation
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--classical);">→</span> AES-128 (simulated) encryption
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--classical);">→</span> MD5 integrity checksums
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--hacker);">✗</span> Vulnerable to MITM attacks
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--hacker);">✗</span> Susceptible to eavesdropping
+          </li>
+        </ul>
+      </div>
+
+      <div class="glass-card" style="padding:32px;border-color:var(--quantum);">
+        <h3 style="font-family:var(--font-display);font-size:0.9rem;font-weight:700;letter-spacing:0.08em;color:var(--quantum-bright);margin-bottom:20px;text-transform:uppercase;">⚛️ Quantum Phase</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;">
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--safe);">✓</span> BB84 QKD Protocol
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--safe);">✓</span> Photon polarization basis exchange
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--safe);">✓</span> Heisenberg uncertainty intrusion detection
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--safe);">✓</span> Perfect forward secrecy
+          </li>
+          <li style="display:flex;gap:10px;font-size:0.83rem;color:var(--text-secondary);">
+            <span style="color:var(--safe);">✓</span> Information-theoretic security
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- BB84 Explainer -->
+    <div class="glass-card" style="max-width:900px;margin:32px auto 0;padding:32px;">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:32px;align-items:center;">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:0.85rem;font-weight:700;letter-spacing:0.1em;color:var(--quantum-bright);margin-bottom:14px;text-transform:uppercase;">How BB84 QKD Works</h3>
+          <ol style="list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:steps;">
+            <li style="display:flex;gap:12px;font-size:0.83rem;color:var(--text-secondary);">
+              <span style="background:var(--quantum-dim);color:var(--quantum-bright);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.6rem;font-weight:700;flex-shrink:0;">01</span>
+              Alice sends photons with random polarizations (↕ ↔ ↗ ↘) over a quantum channel.
+            </li>
+            <li style="display:flex;gap:12px;font-size:0.83rem;color:var(--text-secondary);">
+              <span style="background:var(--quantum-dim);color:var(--quantum-bright);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.6rem;font-weight:700;flex-shrink:0;">02</span>
+              Bob measures each photon in a randomly chosen basis. Correct basis = correct bit.
+            </li>
+            <li style="display:flex;gap:12px;font-size:0.83rem;color:var(--text-secondary);">
+              <span style="background:var(--quantum-dim);color:var(--quantum-bright);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.6rem;font-weight:700;flex-shrink:0;">03</span>
+              They compare bases over a classical channel and discard mismatched measurements.
+            </li>
+            <li style="display:flex;gap:12px;font-size:0.83rem;color:var(--text-secondary);">
+              <span style="background:var(--quantum-dim);color:var(--quantum-bright);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.6rem;font-weight:700;flex-shrink:0;">04</span>
+              Any eavesdropping disturbs the quantum state — error rate spike detects the intruder.
+            </li>
+          </ol>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:3rem;animation:float 4s ease-in-out infinite;display:block;margin-bottom:12px;">⚛️</div>
+          <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--quantum-bright);margin-bottom:4px;">Quantum Bit Error Rate</div>
+          <div style="font-family:var(--font-display);font-size:2rem;font-weight:900;color:var(--quantum-bright);">0%</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);">Under secure conditions</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gradient-divider"></div>
+
+  <!-- About Section -->
+  <section class="section" id="about">
+    <div class="section-header">
+      <span class="section-label">About This Project</span>
+      <h2 class="section-title">Built for Education</h2>
+    </div>
+    <div style="max-width:700px;margin:0 auto;text-align:center;">
+      <p style="color:var(--text-secondary);font-size:1rem;line-height:1.8;margin-bottom:24px;">
+        QuantumShield is an interactive educational simulation platform that visualizes the critical differences between classical and quantum-secured file transfer. It covers TCP/IP networking, cryptographic attacks, quantum key distribution, and the physics of information security — all in one browser-based experience.
+      </p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <span class="badge badge-classical">Open Access</span>
+        <span class="badge badge-quantum">Educational Use</span>
+        <span class="badge badge-secure">Zero Dependencies</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="cta-glow-bg"></div>
+    <h2 class="cta-title">Ready to Enter the Quantum Era?</h2>
+    <p class="cta-desc">
+      Launch the interactive simulation and experience quantum-secured communication firsthand.
+    </p>
+    <a href="simulation.html" class="btn btn-primary" style="font-size:0.8rem;padding:16px 36px;" id="ctaLaunchBtn">
+      ⚛️ Launch Simulation Now
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="nav-logo" style="text-decoration:none;display:flex;align-items:center;gap:12px;">
+      <div class="nav-logo-icon">⚛️</div>
+      <span class="nav-logo-text">QuantumShield</span>
+    </div>
+    <div class="footer-links">
+      <a href="#phases">Phases</a>
+      <a href="#features">Features</a>
+      <a href="#technology">Technology</a>
+      <a href="simulation.html">Simulation</a>
+    </div>
+    <div class="footer-copy">
+      © 2025 QuantumShield Simulation · Educational Platform
+    </div>
+  </footer>
+
+  <script>
+    // ============ Starfield ============
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initStars() {
+      stars = [];
+      for (let i = 0; i < 200; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.5 + 0.2,
+          speed: Math.random() * 0.15 + 0.05,
+          pulse: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.85
+            ? `hsl(${Math.random() > 0.5 ? 270 : 200}, 80%, 70%)`
+            : '#fff'
+        });
+      }
+    }
+
+    let rafId;
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.pulse += 0.02;
+        const alpha = 0.4 + Math.sin(s.pulse) * 0.35;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba').replace('hsl', 'hsla');
+        // Use raw alpha approach
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+      rafId = requestAnimationFrame(animateStars);
+    }
+
+    resizeCanvas();
+    initStars();
+    animateStars();
+    window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+    // ============ Nav scroll effect ============
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('mainNav');
+      if (window.scrollY > 50) {
+        nav.style.background = 'rgba(4, 5, 15, 0.95)';
+      } else {
+        nav.style.background = 'rgba(4, 5, 15, 0.7)';
+      }
+    });
+
+    // ============ Terminal Animation ============
+    const termLines = [
+      { delay: 0,    cls: 'terminal-output', text: '[ QuantumShield v2.0 ] Initializing simulation environment...' },
+      { delay: 500,  cls: 'terminal-success', text: '✓ Classical TCP/IP network layer loaded' },
+      { delay: 1000, cls: 'terminal-cmd',     text: '$ initiating file transfer: project_alpha.zip → User2' },
+      { delay: 1600, cls: 'terminal-output',  text: '  PKT#001 → PKT#002 → PKT#003 → ... transmitting...' },
+      { delay: 2400, cls: 'terminal-danger',  text: '⚠ ANOMALY DETECTED: Unauthorized node intercepted PKT#007' },
+      { delay: 2900, cls: 'terminal-danger',  text: '☠ MAN-IN-THE-MIDDLE ATTACK! Data integrity compromised.' },
+      { delay: 3600, cls: 'terminal-warning', text: '→ Activating Quantum Key Distribution protocol (BB84)...' },
+      { delay: 4200, cls: 'terminal-output',  text: '  Photon basis exchange: ↕↔↗↘↕↔↗ [256 qubits] ...' },
+      { delay: 5000, cls: 'quantum-bright', text: '⚛  Quantum channel established. Entanglement verified.' },
+      { delay: 5600, cls: 'terminal-success', text: '✓ QBER: 0.00% — No eavesdropping detected.' },
+      { delay: 6200, cls: 'terminal-cmd',     text: '$ re-transmitting over quantum channel...' },
+      { delay: 6800, cls: 'terminal-success', text: '✓ File delivered. SHA-256 hash verified. Breach: NONE.' },
+    ];
+
+    const body = document.getElementById('terminalBody');
+    let lineIndex = 0;
+
+    function addTermLine() {
+      if (lineIndex >= termLines.length) {
+        setTimeout(() => {
+          body.innerHTML = '';
+          lineIndex = 0;
+          addTermLine();
+        }, 3000);
+        return;
+      }
+      const line = termLines[lineIndex];
+      setTimeout(() => {
+        const div = document.createElement('div');
+        div.className = 'terminal-line';
+        div.innerHTML = `<span class="terminal-prompt" style="color:var(--quantum-bright)">›</span><span class="${line.cls}" style="color:${
+          line.cls === 'terminal-danger'  ? 'var(--hacker)' :
+          line.cls === 'terminal-success' ? 'var(--safe)' :
+          line.cls === 'terminal-cmd'     ? 'var(--classical)' :
+          line.cls === 'terminal-warning' ? '#f59e0b' :
+          line.cls === 'quantum-bright'   ? 'var(--quantum-bright)' :
+          'var(--text-secondary)'
+        }">&nbsp;${line.text}</span>`;
+        body.appendChild(div);
+        body.scrollTop = body.scrollHeight;
+        lineIndex++;
+        addTermLine();
+      }, line.delay - (lineIndex > 0 ? termLines[lineIndex - 1].delay : 0));
+    }
+
+    setTimeout(addTermLine, 800);
+
+    // ============ Scroll Animations ============
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.phase-card, .feature-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Alice Dashboard (Sender) - QuantumShield</title>
+  <link rel="stylesheet" href="/shared/css/base.css">
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+<div id="alertToast" class="alert-toast">🚨 COMPROMISE DETECTED! Channel compromised.</div>
+
+<div class="dashboard">
+  <div class="header">
+    <div class="title classical">USER 1: ALICE (SENDER)</div>
+  </div>
+
+  <div class="edu-panel" id="eduPanel">
+    <strong>Educational Note:</strong> Welcome! Select a file from your computer to send to Bob. Data will be hashed, broken into packets, and sent over the standard network lane.
+  </div>
+
+  <div class="content">
+    <div class="file-picker" id="filePicker">
+      <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)">
+      <button class="btn btn-classical" onclick="document.getElementById('fileInput').click()">Select File</button>
+      <div style="margin-top: 10px; color: var(--text-secondary)" id="fileInfo">No file selected.</div>
+    </div>
+
+    <div class="network-lane" id="lane">
+      <span class="lane-label">Alice (You)</span>
+      <span class="lane-label">Bob (Receiver)</span>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="qkdContainer" style="display:none;">
+      <div class="qkd-visualizer" id="qkdVisualizer">
+        <strong style="color:var(--quantum)">Quantum Key Distribution (BB84) Sequence</strong>
+        <div class="qkd-row" id="qkdBitsContainer">
+          <span style="color:var(--text-secondary); font-size:12px;">Waiting for stream...</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;" id="actionButtons">
+      <button class="btn btn-classical" id="sendBtn" onclick="sendFile()" disabled>1. Transmit Classical Data</button>
+      <button class="btn btn-quantum" id="enableQuantumBtn" onclick="enableQuantum()" style="display:none;">Enable Quantum Secure Mode</button>
+      <button class="btn btn-quantum" id="startQkdBtn" onclick="startQKD()" style="display:none;">Start QKD Intercept-Proof Key Generation</button>
+      <button class="btn btn-safe" id="sendSecureBtn" onclick="sendSecureFile()" style="display:none;">Transmit Encrypted File</button>
+    </div>
+
+    <div class="log-box" id="logBox">
+      <div class="log-item">[System] Connected. Ready to transmit to Bob.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const socket = io('http://localhost:3000');
+  const logBox = document.getElementById('logBox');
+  const lane = document.getElementById('lane');
+  const eduPanel = document.getElementById('eduPanel');
+  const sendBtn = document.getElementById('sendBtn');
+  const enableQuantumBtn = document.getElementById('enableQuantumBtn');
+  const startQkdBtn = document.getElementById('startQkdBtn');
+  const sendSecureBtn = document.getElementById('sendSecureBtn');
+  const alertToast = document.getElementById('alertToast');
+  const progressBar = document.getElementById('progressBar');
+  const qkdContainer = document.getElementById('qkdContainer');
+  const qkdBitsContainer = document.getElementById('qkdBitsContainer');
+  
+  let systemState = 'NORMAL_MODE';
+  let isSending = false;
+  
+  let selectedFile = null;
+  let fileDataURL = null;
+  let fileHash = null;
+
+  // Simple string hasher for simulation
+  function cyrb53(str, seed = 0) {
+    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (let i = 0, ch; i < str.length; i++) {
+        ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  socket.on('connect', () => { socket.emit('register', 'alice'); });
+
+  function logItem(msg, colorClass = '') {
+    const time = new Date().toLocaleTimeString();
+    const div = document.createElement('div');
+    div.className = `log-item ${colorClass}`;
+    div.textContent = `[${time}] ${msg}`;
+    logBox.prepend(div);
+  }
+
+  socket.on('state_sync', (state) => {
+    systemState = state.systemState;
+    
+    if (systemState === 'ATTACK_DETECTED') {
+      sendBtn.disabled = true;
+      enableQuantumBtn.style.display = 'inline-block';
+    } else if (systemState === 'QUANTUM_MODE') {
+      lane.className = 'network-lane quantum';
+      progressBar.className = 'progress-bar quantum';
+      document.querySelector('.title').className = 'title quantum';
+      sendBtn.style.display = 'none';
+      enableQuantumBtn.style.display = 'none';
+      
+      // If we don't have a secure key yet, show QKD button
+      if (sendSecureBtn.style.display === 'none') {
+         startQkdBtn.style.display = 'inline-block';
+      }
+    }
+  });
+
+  socket.on('alert_attack', (details) => {
+    alertToast.style.display = 'block';
+    setTimeout(() => alertToast.style.display = 'none', 5000);
+    
+    logItem(`🚨 ATTACK DETECTED! ${details.reason}`, 'text-hacker');
+    eduPanel.className = 'edu-panel edu-hacker';
+    eduPanel.innerHTML = `<strong>Data Compromised:</strong> Bob detected an anomaly (Hash mismatch). Classical communication is inherently vulnerable to man-in-the-middle duplication and modification. We must switch to Quantum.`;
+  });
+
+  function enableQuantum() {
+    socket.emit('alice_start_quantum');
+    eduPanel.className = 'edu-panel edu-quantum';
+    eduPanel.innerHTML = `<strong>Quantum Mode Enabled:</strong> We will now use BB84 QKD. Because quantum states cannot be copied (No-Cloning Theorem), any attempt by Eve to measure the photons will destroy them, letting us know we are being watched.`;
+  }
+
+  function startQKD() {
+    startQkdBtn.disabled = true;
+    qkdContainer.style.display = 'block';
+    qkdBitsContainer.innerHTML = '';
+    socket.emit('qkd_start');
+  }
+
+  socket.on('qkd_transmission', (data) => {
+    qkdBitsContainer.innerHTML = '';
+    for(let i = 0; i < Math.min(data.bits, 30); i++) {
+        const bit = document.createElement('div');
+        bit.className = 'qkd-bit hidden';
+        bit.innerText = '?';
+        qkdBitsContainer.appendChild(bit);
+    }
+    logItem(`Transmitting ${data.bits} polarized photons to Bob...`, 'text-quantum');
+  });
+
+  socket.on('qkd_abort', (data) => {
+    logItem(`🚨 EAVESDROPPING DETECTED DURING QKD! QBER is ${data.errorRate}%. Operation Aborted.`, 'text-hacker');
+    eduPanel.innerHTML = `<strong>Observation Detected!</strong> The Error rate was ${data.errorRate}% (Threshold 10%). Physics guarantees someone measured our photons. The key is burned. Try again.`;
+    startQkdBtn.disabled = false;
+    startQkdBtn.innerText = "Retry Key Generation";
+    Array.from(qkdBitsContainer.children).forEach(el => { el.className = 'qkd-bit mismatch'; });
+  });
+
+  socket.on('qkd_success', (data) => {
+    logItem(`✅ QKD Success. Shared Key Derived mathematically via physics laws.`, 'text-safe');
+    eduPanel.className = 'edu-panel edu-quantum';
+    eduPanel.innerHTML = `<strong>Secured:</strong> We now share a symmetric key that is mathematically proven to be unknown to any third party! You can now encrypt and transmit data safely.`;
+    startQkdBtn.style.display = 'none';
+    sendSecureBtn.style.display = 'inline-block';
+    
+    Array.from(qkdBitsContainer.children).forEach(el => { 
+        el.className = 'qkd-bit match'; 
+        el.innerText = Math.random() > 0.5 ? '1' : '0';
+    });
+  });
+
+  function handleFileSelect(evt) {
+    const f = evt.target.files[0];
+    if(!f) return;
+    selectedFile = f;
+    document.getElementById('fileInfo').textContent = `${f.name} (${(f.size/1024).toFixed(2)} KB)`;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      fileDataURL = e.target.result;
+      fileHash = cyrb53(fileDataURL).toString(16);
+      sendBtn.disabled = false;
+      logItem(`File loaded. Baseline Cryptographic Hash: ${fileHash}`);
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function spawnPacketVisual(isQuantum) {
+    const p = document.createElement('div');
+    p.className = 'packet ' + (isQuantum ? 'quantum-p' : '');
+    lane.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+
+  function performTransmission() {
+    if(isSending || !fileDataURL) return;
+    isSending = true;
+    
+    const chunkSize = 15000;
+    const chunks = [];
+    for(let i=0; i<fileDataURL.length; i+=chunkSize) {
+      chunks.push(fileDataURL.substring(i, i+chunkSize));
+    }
+    
+    const numChunks = chunks.length;
+    let sent = 0;
+    
+    logItem(`Starting chunked transmission. Total chunks: ${numChunks}`);
+    socket.emit('transfer_start', { 
+      filename: selectedFile.name, 
+      size: selectedFile.size, 
+      chunks: numChunks, 
+      type: selectedFile.type,
+      originalHash: fileHash // Sent classically, assumed known out of band or integrity baseline
+    });
+    
+    const interval = setInterval(() => {
+      const payload = chunks[sent];
+      spawnPacketVisual(systemState === 'QUANTUM_MODE');
+      
+      let packetData = { id: `PKT-${sent+1}`, index: sent, total: numChunks, payload: payload };
+      socket.emit('alice_send_packet', packetData);
+      
+      sent++;
+      progressBar.style.width = `${(sent/numChunks)*100}%`;
+
+      if (sent % 5 === 0 || sent === numChunks) {
+         logItem(`Sent Packet ${sent}/${numChunks}...`, systemState === 'QUANTUM_MODE' ? 'text-quantum' : 'text-classical');
+      }
+
+      if (sent >= numChunks) { 
+        clearInterval(interval); 
+        isSending = false; 
+        logItem(`Transmission Complete.`);
+        setTimeout(() => { progressBar.style.width = '0%'; }, 2000);
+      }
+    }, 120);
+  }
+
+  function sendFile() {
+    performTransmission();
+  }
+
+  function sendSecureFile() {
+    logItem('Encrypting file with Quantum Key with OTP protocol...', 'text-safe');
+    setTimeout(() => {
+      performTransmission();
+    }, 500);
+  }
+</script>
+</body>
+</html>
